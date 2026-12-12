@@ -23,7 +23,7 @@ jobs:
           channel: stable
 
       - name: Descomprimir el proyecto
-                run: unzip -q "*.zip" -d src
+        run: unzip -q "*.zip" -d src
 
         
       - name: Generar la parte Android y agregar permiso de internet
