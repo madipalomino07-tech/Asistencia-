@@ -23,8 +23,9 @@ jobs:
           channel: stable
 
       - name: Descomprimir el proyecto
-        run: unzip -q control_asistencia.zip -d src
+                run: unzip -q "*.zip" -d src
 
+        
       - name: Generar la parte Android y agregar permiso de internet
         run: |
           flutter create --org com.tuempresa --project-name control_asistencia _base
