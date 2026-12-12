@@ -1,0 +1,53 @@
+name: Compilar APK
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Descomprimir el proyecto
+        run: unzip -q control_asistencia.zip -d src
+
+      - name: Generar la parte Android y agregar permiso de internet
+        run: |
+          flutter create --org com.tuempresa --project-name control_asistencia _base
+          cp -r _base/android src/control_asistencia/android
+          sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <application#' src/control_asistencia/android/app/src/main/AndroidManifest.xml
+
+      - name: Compilar APK
+        working-directory: src/control_asistencia
+        run: |
+          flutter pub get
+          flutter build apk --release
+
+      - name: Guardar APK como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: control-asistencia-apk
+          path: src/control_asistencia/build/app/outputs/flutter-apk/app-release.apk
+
+      - name: Publicar APK en Releases (descarga directa)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v${{ github.run_number }}" \
+            src/control_asistencia/build/app/outputs/flutter-apk/app-release.apk \
+            --title "APK v${{ github.run_number }}" \
+            --notes "APK de Control de Asistencia"
